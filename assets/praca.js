@@ -47,7 +47,8 @@
       setText(newText) {
         const oldText = this.el.innerText || '';
         const length = Math.max(oldText.length, newText.length);
-        const promise = new Promise((resolve) => this.resolve = resolve);
+        const { promise, resolve } = Promise.withResolvers(); // MW-35
+        this.resolve = resolve;
         this.queue = [];
         
         for (let i = 0; i < length; i++) {
@@ -2147,6 +2148,7 @@
 
       document.querySelectorAll('[data-scroll-to]').forEach(btn => {
         btn.addEventListener('click', (e) => {
+          e.preventDefault(); // MW-34: os itens são links (#seção); a rolagem suave do painel continua aqui
           e.stopPropagation();
           sound.playClick();
           scrollPanelTo(btn.getAttribute('data-scroll-to'));
@@ -2202,6 +2204,7 @@
         document.body.classList.toggle('zen-mode', on);
         syncPressed('zen', on);
         document.getElementById('zen-overlay')?.setAttribute('aria-hidden', on ? 'false' : 'true');
+        document.getElementById('zen-overlay')?.toggleAttribute('inert', !on); // MW-34
       }
 
       function toggleZen() {
@@ -2807,10 +2810,10 @@
       const PIN_ICON = '<svg class="i i-sm" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
       const MEGAPHONE_ICON = '<svg class="i i-sm" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>';
       const SPORT_ICONS = {
-        basquete: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6a12.7 12.7 0 0 1 0 12.8M18.4 5.6a12.7 12.7 0 0 0 0 12.8"/></svg>',
-        volei: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12a8 8 0 0 0 7.8 4.5M12 12a8 8 0 0 0-8.6 2.8M12 12V3M12 3a12 12 0 0 1 5 8M7 4.5A12 12 0 0 0 12 12"/></svg>',
-        futsal: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 7.5 4 2.9-1.5 4.6h-5L8 10.4z"/><path d="M12 7.5V3M16 10.4l4.3-1.4M14.5 15l2.6 3.6M9.5 15l-2.6 3.6M8 10.4 3.7 9"/></svg>',
-        tenis: '<svg class="i" viewBox="0 0 24 24"><ellipse cx="10" cy="9.5" rx="6" ry="6.5"/><path d="m14.4 14 6.1 6.1M6 7l8 5M7.5 13.5l5-8"/></svg>'
+        basquete: '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6a12.7 12.7 0 0 1 0 12.8M18.4 5.6a12.7 12.7 0 0 0 0 12.8"/></svg>',
+        volei: '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12a8 8 0 0 0 7.8 4.5M12 12a8 8 0 0 0-8.6 2.8M12 12V3M12 3a12 12 0 0 1 5 8M7 4.5A12 12 0 0 0 12 12"/></svg>',
+        futsal: '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 7.5 4 2.9-1.5 4.6h-5L8 10.4z"/><path d="M12 7.5V3M16 10.4l4.3-1.4M14.5 15l2.6 3.6M9.5 15l-2.6 3.6M8 10.4 3.7 9"/></svg>',
+        tenis: '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><ellipse cx="10" cy="9.5" rx="6" ry="6.5"/><path d="m14.4 14 6.1 6.1M6 7l8 5M7.5 13.5l5-8"/></svg>'
       };
       const sportIcon = (sport) => {
         const k = String(sport || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -2825,7 +2828,7 @@
         const container = document.getElementById('weekly-activities-container');
         if (!container || !Array.isArray(activities)) return;
 
-        container.innerHTML = '';
+        container.replaceChildren();
         if (!activities.length) {
           container.innerHTML = '<div class="grid-notice">Nenhum evento programado para esta semana.</div>';
           return;
@@ -3004,7 +3007,7 @@
       function renderNextSlots(nowH) {
         const wrap = document.getElementById('court-next-slots');
         if (!wrap) return;
-        wrap.innerHTML = '';
+        wrap.replaceChildren();
         const labels = { free: 'Livre · tocar', live: 'Em jogo', booked: 'Reservado', blocked: 'Manutenção' };
         let count = 0;
         for (let h = Math.max(OPEN_HOUR, nowH); h <= LAST_SLOT_HOUR && count < 4; h++) {
@@ -3014,7 +3017,6 @@
           item.innerHTML = `<b>${pad2(h)}:00</b><span>${labels[state] || ''}</span>`;
           if (state === 'free') {
             item.type = 'button';
-            item.setAttribute('aria-label', `Reservar ${slotLabel(h)}`);
             item.addEventListener('click', () => {
               sound.playClick();
               openBookingModal(slotLabel(h));
@@ -3046,12 +3048,12 @@
         document.querySelectorAll('.court-period-tab').forEach(tab => {
           const on = tab.getAttribute('data-period') === currentCourtPeriod;
           tab.classList.toggle('active', on);
-          tab.setAttribute('aria-selected', on ? 'true' : 'false');
+          tab.setAttribute('aria-pressed', on ? 'true' : 'false'); // MW-36: filtro, não aba
         });
 
         if (heroCourtGrid) {
           const [startH, endH] = PERIOD_RANGES[currentCourtPeriod] || PERIOD_RANGES.all;
-          heroCourtGrid.innerHTML = '';
+          heroCourtGrid.replaceChildren();
           const upcoming = [];
           const past = [];
           const counts = { free: 0, booked: 0, live: 0 };
@@ -3526,7 +3528,7 @@
               ${paras}
               <button class="btn btn-primary story-start" data-story-go="1">
                 Começar a história
-                <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
               </button>
             </div>
             <div class="story-collage big" aria-hidden="true">

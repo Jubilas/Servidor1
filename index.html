@@ -307,7 +307,7 @@
     .stage-btn small { display: block; font-size: 10.5px; font-weight: 600; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .stage-btn .stage-btn-text { min-width: 0; text-align: left; line-height: 1.2; }
     .stage-btn.primary { flex: 1.6; background: var(--accent); border-color: transparent; color: var(--accent-ink); }
-    .stage-btn.primary small { color: color-mix(in srgb, var(--accent-ink) 80%, transparent); }
+    .stage-btn.primary small { color: var(--accent-ink); } /* MW-36 (30/11/2026): era 80% de opacidade */
     .stage-btn.primary:active { background: var(--accent-strong); }
     #bell-icon { display: inline-flex; }
     #bell-icon svg { width: 22px; height: 22px; }
@@ -1036,9 +1036,16 @@
 
     /* ---------- BOOT: REVELAÇÃO EM CASCATA ---------- */
     .boot-reveal { transition: opacity .8s var(--ease), transform .8s var(--ease); }
-    .boot-active .boot-reveal { opacity: 0; pointer-events: none; }
-    .boot-active #app-sidebar.boot-reveal { transform: translateX(-16px); }
-    .boot-active #content-scroller.boot-reveal { transform: translateY(18px); }
+    /* MW-34 (30/11/2026): itens da navegação viraram links; mesma aparência dos botões */
+    a.nav-item { text-decoration: none; color: inherit; }
+    /* MW-34: atalho para pular a navegação e os controles da árvore */
+    .pular-painel { position: fixed; left: 12px; top: -80px; z-index: 9999; padding: 10px 14px; border-radius: 10px; background: var(--ink); color: var(--bg); font-weight: 700; text-decoration: none; }
+    .pular-painel:focus { top: 12px; }
+    #content-scroller:focus { outline: none; }
+    /* MW-36 (30/11/2026): pílula "Ao vivo"/"Sensor" com contraste de 4,5:1 ou mais no tema claro */
+    body:not(.mode-night) .live-pill { color: #166534; }
+    /* MW-28 (30/11/2026): o painel e a barra lateral não esperam mais o boot da arte (antes ficavam
+       invisíveis por 1,5 s + 0,8 s de transição); a animação de boot ficou só na árvore. */
     .boot-ready .boot-reveal { opacity: 1; transform: none; }
     .boot-ready #content-scroller.boot-reveal { transition-delay: .18s; }
 
@@ -1206,12 +1213,13 @@
     - Modo Alcance: arte sobe para a faixa superior, UI útil desce para a metade inferior.
     - Celular/tablet: arte no topo, painel no meio, navegação rotulada na base.
   -->
+  <a class="pular-painel" href="#content-scroller">Pular para o painel</a>
   <div id="app">
 
     <!-- ================= SIDEBAR ARQUITETURAL (NAVEGAÇÃO ÚNICA) ================= -->
     <aside id="app-sidebar" class="boot-reveal" data-prevent-tree-drag="true" aria-label="Navegação do totem">
       <div class="sb-brand">
-        <img src="./assets/logo-BSOEStq9.jpg" alt="Logo Praça Conecta" />
+        <img src="./assets/logo-BSOEStq9-96.webp" width="96" height="96" alt="Logo Praça Conecta" />
         <div class="sb-brand-text">
           <strong>Praça Conecta</strong>
           <span>Totem · Setor Central</span>
@@ -1220,45 +1228,45 @@
 
       <nav class="sb-nav" aria-label="Seções">
         <div class="sb-section-label">Painel</div>
-        <button class="nav-item active" data-scroll-to="section-hero" data-tab="inicio">
-          <svg class="i" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+        <a class="nav-item active" href="#section-hero" data-scroll-to="section-hero" data-tab="inicio">
+          <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
           <span class="nav-label-long">Início</span><span class="nav-label-short">Início</span>
-        </button>
-        <button class="nav-item" data-scroll-to="section-quadra" data-tab="quadra">
-          <svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+        </a>
+        <a class="nav-item" href="#section-quadra" data-scroll-to="section-quadra" data-tab="quadra">
+          <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
           <span class="nav-label-long">Horários da Quadra</span><span class="nav-label-short">Quadra</span>
-        </button>
-        <button class="nav-item" data-scroll-to="section-agenda" data-tab="agenda">
-          <svg class="i" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+        </a>
+        <a class="nav-item" href="#section-agenda" data-scroll-to="section-agenda" data-tab="agenda">
+          <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
           <span class="nav-label-long">Agenda &amp; Avisos</span><span class="nav-label-short">Agenda</span>
-        </button>
-        <button class="nav-item" data-scroll-to="section-zeladoria" data-tab="sos">
-          <svg class="i" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        </a>
+        <a class="nav-item" href="#section-zeladoria" data-scroll-to="section-zeladoria" data-tab="sos">
+          <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
           <span class="nav-label-long">Zeladoria</span><span class="nav-label-short">Zeladoria</span>
-        </button>
+        </a>
         <div class="sb-section-label">Explorar</div>
         <!-- Simulador 3D desligado temporariamente: para voltar, tire o hidden daqui e da seção, e ponha PARK_3D_ENABLED = true -->
-        <button class="nav-item" data-scroll-to="section-praca3d" data-tab="maquete" hidden>
-          <svg class="i" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>
+        <a class="nav-item" href="#section-praca3d" data-scroll-to="section-praca3d" data-tab="maquete" hidden>
+          <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>
           <span class="nav-label-long">Simulador 3D</span><span class="nav-label-short">3D</span>
-        </button>
-        <button class="nav-item" data-scroll-to="section-projeto" data-tab="projeto">
-          <svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
+        </a>
+        <a class="nav-item" href="#section-projeto" data-scroll-to="section-projeto" data-tab="projeto">
+          <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
           <span class="nav-label-long">A nova praça</span><span class="nav-label-short">Projeto</span>
-        </button>
+        </a>
         <button class="nav-item" data-action="story" data-tab="memorial">
-          <svg class="i" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 7h7M9 11h5"/></svg>
+          <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 7h7M9 11h5"/></svg>
           <span class="nav-label-long">História da praça</span><span class="nav-label-short">História</span>
         </button>
       </nav>
 
       <div class="sb-foot">
         <button class="sb-action" id="btn-toggle-zen" data-action="zen" aria-pressed="false">
-          <svg class="i" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
           <span>Modo Zen</span>
         </button>
         <button class="sb-action" id="btn-reach-mode" data-action="reach" aria-pressed="false">
-          <svg class="i" viewBox="0 0 24 24"><circle cx="16" cy="4" r="1"/><path d="m18 19 1-7-6 1"/><path d="m5 8 3-3 5.5 3-2.36 3.5"/><path d="M4.24 14.5a5 5 0 0 0 6.88 6"/><path d="M13.76 17.5a5 5 0 0 0-6.88-6"/></svg>
+          <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><circle cx="16" cy="4" r="1"/><path d="m18 19 1-7-6 1"/><path d="m5 8 3-3 5.5 3-2.36 3.5"/><path d="M4.24 14.5a5 5 0 0 0 6.88 6"/><path d="M13.76 17.5a5 5 0 0 0-6.88-6"/></svg>
           <span>Alcance</span>
         </button>
         <button class="sb-action" id="btn-audio" data-action="sound" aria-pressed="false">
@@ -1267,7 +1275,7 @@
           <span>Som</span>
         </button>
         <button class="sb-action" id="btn-sidebar-collapse" data-action="collapse" aria-pressed="false">
-          <svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>
+          <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>
           <span>Recolher</span>
         </button>
       </div>
@@ -1309,29 +1317,29 @@
 
       <div class="stage-bottom" data-prevent-tree-drag="true">
         <button id="btn-community-bell" class="stage-btn primary">
-          <span id="bell-icon"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+          <span id="bell-icon"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
           <span class="stage-btn-text">
             <span id="bell-btn-text">Tocar Sino da Praça</span>
             <small id="bell-btn-sub">Toca em todas as telas</small>
           </span>
         </button>
         <button id="dock-tool-gust" class="stage-btn">
-          <svg class="i" viewBox="0 0 24 24"><path d="M12 7.5a4.5 4.5 0 1 1 4.5 4.5M12 7.5A4.5 4.5 0 1 0 7.5 12M12 7.5V9m-4.5 3a4.5 4.5 0 1 0 4.5 4.5M7.5 12H9m7.5 0a4.5 4.5 0 1 1-4.5 4.5m4.5-4.5H15m-3 4.5V15"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 7.5a4.5 4.5 0 1 1 4.5 4.5M12 7.5A4.5 4.5 0 1 0 7.5 12M12 7.5V9m-4.5 3a4.5 4.5 0 1 0 4.5 4.5M7.5 12H9m7.5 0a4.5 4.5 0 1 1-4.5 4.5m4.5-4.5H15m-3 4.5V15"/><circle cx="12" cy="12" r="3"/></svg>
           <span class="stage-btn-text"><span id="stage-phase-title">Pétalas</span><small id="stage-phase-label">Mankai · 88%</small></span>
         </button>
-        <button id="dock-tool-reset" class="stage-btn" aria-label="Recentrar a árvore">
-          <svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        <button id="dock-tool-reset" class="stage-btn" aria-label="Recentrar órbita da árvore">
+          <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
           <span class="stage-btn-text">Recentrar<small>Órbita</small></span>
         </button>
       </div>
 
-      <div id="zen-overlay" aria-hidden="true">
+      <div id="zen-overlay" aria-hidden="true" inert>
         <div>
           <div class="zen-clock" id="zen-clock">--:--</div>
           <div class="zen-sub" id="zen-sub">Praça Conecta</div>
         </div>
         <button class="zen-exit" data-action="zen">
-          <svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M14 9l3 3-3 3"/></svg>
+          <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M14 9l3 3-3 3"/></svg>
           Voltar ao painel
         </button>
       </div>
@@ -1344,7 +1352,7 @@
     </section>
 
     <!-- ================= PAINEL OPERACIONAL (60%) ================= -->
-    <main id="content-scroller" class="boot-reveal" data-prevent-tree-drag="true">
+    <main id="content-scroller" class="boot-reveal" data-prevent-tree-drag="true" tabindex="-1">
       <div class="panel-inner" id="main-content-canvas">
 
         <header class="panel-head">
@@ -1416,7 +1424,7 @@
               </div>
               <div class="card-actions">
                 <button class="btn btn-primary btn-lg" id="btn-hero-quick-book">
-                  <svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></svg>
+                  <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></svg>
                   Reservar próximo horário livre
                 </button>
                 <button class="btn btn-ghost btn-lg" data-scroll-to="section-quadra">Ver o dia todo</button>
@@ -1471,18 +1479,18 @@
             <span class="chip" id="court-status-chip">Em uso</span>
           </div>
           <div class="toolbar">
-            <div class="tabs" role="tablist" aria-label="Período">
-              <button class="court-period-tab active" data-period="all">
-                <svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Dia todo
+            <div class="tabs" role="group" aria-label="Período">
+              <button class="court-period-tab active" data-period="all" aria-pressed="true">
+                <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Dia todo
               </button>
-              <button class="court-period-tab" data-period="morning">
-                <svg class="i" viewBox="0 0 24 24"><path d="M12 2v8M4.93 10.93l1.41 1.41M2 18h2M20 18h2M19.07 10.93l-1.41 1.41M22 22H2M8 6l4-4 4 4M16 18a4 4 0 0 0-8 0"/></svg>Manhã
+              <button class="court-period-tab" data-period="morning" aria-pressed="false">
+                <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v8M4.93 10.93l1.41 1.41M2 18h2M20 18h2M19.07 10.93l-1.41 1.41M22 22H2M8 6l4-4 4 4M16 18a4 4 0 0 0-8 0"/></svg>Manhã
               </button>
-              <button class="court-period-tab" data-period="afternoon">
-                <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>Tarde
+              <button class="court-period-tab" data-period="afternoon" aria-pressed="false">
+                <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>Tarde
               </button>
-              <button class="court-period-tab" data-period="night">
-                <svg class="i" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>Noite
+              <button class="court-period-tab" data-period="night" aria-pressed="false">
+                <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>Noite
               </button>
             </div>
             <div class="legend" id="court-legend" aria-live="polite"></div>
@@ -1524,29 +1532,29 @@
           </div>
           <div class="report-grid">
             <button class="btn-report-issue tone-amber" data-issue="Lâmpada queimada">
-              <span class="r-icon"><svg class="i" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></svg></span>
+              <span class="r-icon"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></svg></span>
               <span><strong>Lâmpada queimada</strong><small>Poste ou refletor</small></span>
-              <span class="r-go">Avisar equipe <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+              <span class="r-go">Avisar equipe <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
             </button>
             <button class="btn-report-issue tone-blue" data-issue="Vazamento de água">
-              <span class="r-icon"><svg class="i" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg></span>
+              <span class="r-icon"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg></span>
               <span><strong>Vazamento</strong><small>Bebedouro ou torneira</small></span>
-              <span class="r-go">Avisar equipe <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+              <span class="r-go">Avisar equipe <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
             </button>
             <button class="btn-report-issue tone-violet" data-issue="Brinquedo quebrado">
-              <span class="r-icon"><svg class="i" viewBox="0 0 24 24"><path d="M4 21 8 3h8l4 18"/><path d="M6 13h12"/><path d="M10 13v4h4v-4"/></svg></span>
+              <span class="r-icon"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 21 8 3h8l4 18"/><path d="M6 13h12"/><path d="M10 13v4h4v-4"/></svg></span>
               <span><strong>Brinquedo quebrado</strong><small>Playground ou banco</small></span>
-              <span class="r-go">Avisar equipe <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+              <span class="r-go">Avisar equipe <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
             </button>
             <button class="btn-report-issue tone-green" data-issue="Lixeira cheia">
-              <span class="r-icon"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></svg></span>
+              <span class="r-icon"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></svg></span>
               <span><strong>Lixeira cheia</strong><small>Pedir esvaziamento</small></span>
-              <span class="r-go">Avisar equipe <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+              <span class="r-go">Avisar equipe <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
             </button>
           </div>
           <div class="emergency">
             <div class="em-text">
-              <span class="em-icon"><svg class="i" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+              <span class="em-icon"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
               <p>Emergência?<span>Para socorro ou ocorrência urgente, ligue para os canais oficiais.</span></p>
             </div>
             <div class="emergency-nums">
@@ -1619,15 +1627,15 @@
 
           <div class="ba-slider" id="ba-slider" role="slider" tabindex="0"
                aria-label="Comparar a praça em 2017 com o projeto" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="Metade de cada imagem">
-            <img src="./assets/historia-praca-2017-4cb655c6.jpg" alt="A praça em 2017, com o canteiro circular e árvores altas" loading="lazy" decoding="async" />
+            <img src="./assets/historia-praca-2017-4cb655c6.jpg" srcset="./assets/historia-praca-2017-4cb655c6-480.webp 480w, ./assets/historia-praca-2017-4cb655c6.jpg 886w" sizes="(max-width: 900px) 50vw, 300px" width="886" height="536" alt="A praça em 2017, com o canteiro circular e árvores altas" loading="lazy" decoding="async" />
             <span class="ba-label left">2017 · antes</span>
             <div class="ba-after" id="ba-after">
-              <img src="./assets/render-perspectiva-geral-c5979ee3.jpg" alt="Render do projeto: quadras, academia ao ar livre, mesas, bancos e caminhos de bloquete" loading="lazy" decoding="async" />
+              <img src="./assets/render-perspectiva-geral-c5979ee3.jpg" srcset="./assets/render-perspectiva-geral-c5979ee3-480.webp 480w, ./assets/render-perspectiva-geral-c5979ee3-960.webp 960w, ./assets/render-perspectiva-geral-c5979ee3.jpg 1557w" sizes="(max-width: 900px) 100vw, 820px" width="1557" height="688" alt="Render do projeto: quadras, academia ao ar livre, mesas, bancos e caminhos de bloquete" loading="lazy" decoding="async" />
               <span class="ba-label right">Projeto · render</span>
             </div>
             <div class="ba-divider" id="ba-divider">
               <span class="ba-handle" aria-hidden="true">
-                <svg class="i" viewBox="0 0 24 24"><path d="m9 18-6-6 6-6"/><path d="m15 6 6 6-6 6"/></svg>
+                <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18-6-6 6-6"/><path d="m15 6 6 6-6 6"/></svg>
               </span>
             </div>
           </div>
@@ -1638,31 +1646,31 @@
 
           <div class="render-grid" id="render-grid">
             <button class="render-card wide" type="button" data-caption="Quadras, academia ao ar livre, mesas e caminhos">
-              <img src="./assets/render-perspectiva-geral-c5979ee3.jpg" alt="Vista do projeto com quadra de tênis, quadra de futsal, academia ao ar livre, mesas, bancos com floreiras e caminhos de bloquete" loading="lazy" decoding="async" />
+              <img src="./assets/render-perspectiva-geral-c5979ee3.jpg" srcset="./assets/render-perspectiva-geral-c5979ee3-480.webp 480w, ./assets/render-perspectiva-geral-c5979ee3-960.webp 960w, ./assets/render-perspectiva-geral-c5979ee3.jpg 1557w" sizes="(max-width: 900px) 50vw, 300px" width="1557" height="688" alt="Vista do projeto com quadra de tênis, quadra de futsal, academia ao ar livre, mesas, bancos com floreiras e caminhos de bloquete" loading="lazy" decoding="async" />
               <span class="render-cap">Quadras, academia ao ar livre, mesas e caminhos</span>
             </button>
             <button class="render-card" type="button" data-caption="A praça inteira vista de cima">
-              <img src="./assets/render-planta-geral-295a5352.jpg" alt="Planta do projeto vista de cima, com a cerejeira no centro, anfiteatro, pavilhões de madeira, quadras, playground e academia" loading="lazy" decoding="async" />
+              <img src="./assets/render-planta-geral-295a5352.jpg" srcset="./assets/render-planta-geral-295a5352-480.webp 480w, ./assets/render-planta-geral-295a5352-960.webp 960w, ./assets/render-planta-geral-295a5352.jpg 1163w" sizes="(max-width: 900px) 50vw, 300px" width="1163" height="912" alt="Planta do projeto vista de cima, com a cerejeira no centro, anfiteatro, pavilhões de madeira, quadras, playground e academia" loading="lazy" decoding="async" />
               <span class="render-cap">A praça inteira vista de cima</span>
             </button>
             <button class="render-card" type="button" data-caption="Pavilhões de madeira com teto de vidro e a cerejeira">
-              <img src="./assets/render-pavilhoes-cerejeira-cfa29352.jpg" alt="Pavilhões de madeira com cobertura de vidro e treliças, caminhos de pedra e uma cerejeira florida" loading="lazy" decoding="async" />
+              <img src="./assets/render-pavilhoes-cerejeira-cfa29352.jpg" srcset="./assets/render-pavilhoes-cerejeira-cfa29352-480.webp 480w, ./assets/render-pavilhoes-cerejeira-cfa29352-960.webp 960w, ./assets/render-pavilhoes-cerejeira-cfa29352.jpg 1518w" sizes="(max-width: 900px) 50vw, 300px" width="1518" height="704" alt="Pavilhões de madeira com cobertura de vidro e treliças, caminhos de pedra e uma cerejeira florida" loading="lazy" decoding="async" />
               <span class="render-cap">Pavilhões de madeira com teto de vidro e a cerejeira</span>
             </button>
             <button class="render-card" type="button" data-caption="Playground, mesas e caminhos vistos do alto">
-              <img src="./assets/render-playground-aereo-1a52ced0.jpg" alt="Vista aérea do projeto com playground de madeira, mesas, caminhos de bloquete e o quiosque com pergolado" loading="lazy" decoding="async" />
+              <img src="./assets/render-playground-aereo-1a52ced0.jpg" srcset="./assets/render-playground-aereo-1a52ced0-480.webp 480w, ./assets/render-playground-aereo-1a52ced0-960.webp 960w, ./assets/render-playground-aereo-1a52ced0.jpg 1541w" sizes="(max-width: 900px) 50vw, 300px" width="1541" height="688" alt="Vista aérea do projeto com playground de madeira, mesas, caminhos de bloquete e o quiosque com pergolado" loading="lazy" decoding="async" />
               <span class="render-cap">Playground, mesas e caminhos vistos do alto</span>
             </button>
             <button class="render-card" type="button" data-caption="Quadra de futsal e quadra de vôlei">
-              <img src="./assets/render-quadras-ddabd92e.jpg" alt="Quadra de futsal azul cercada de gramado, com palmeira, bancos e a quadra de vôlei ao lado" loading="lazy" decoding="async" />
+              <img src="./assets/render-quadras-ddabd92e.jpg" srcset="./assets/render-quadras-ddabd92e-480.webp 480w, ./assets/render-quadras-ddabd92e-960.webp 960w, ./assets/render-quadras-ddabd92e.jpg 1424w" sizes="(max-width: 900px) 50vw, 300px" width="1424" height="748" alt="Quadra de futsal azul cercada de gramado, com palmeira, bancos e a quadra de vôlei ao lado" loading="lazy" decoding="async" />
               <span class="render-cap">Quadra de futsal e quadra de vôlei</span>
             </button>
             <button class="render-card" type="button" data-caption="Quiosque com pergolado, mesa e bancos">
-              <img src="./assets/render-quiosque-pergolado-5d07db98.jpg" alt="Quiosque de concreto com pergolado de madeira, mesa, bancos e canteiro de flores" loading="lazy" decoding="async" />
+              <img src="./assets/render-quiosque-pergolado-5d07db98.jpg" srcset="./assets/render-quiosque-pergolado-5d07db98-480.webp 480w, ./assets/render-quiosque-pergolado-5d07db98-960.webp 960w, ./assets/render-quiosque-pergolado-5d07db98.jpg 1355w" sizes="(max-width: 900px) 50vw, 300px" width="1355" height="784" alt="Quiosque de concreto com pergolado de madeira, mesa, bancos e canteiro de flores" loading="lazy" decoding="async" />
               <span class="render-cap">Quiosque com pergolado, mesa e bancos</span>
             </button>
             <button class="render-card" type="button" data-caption="Anfiteatro, mesa de piquenique e lixeiras de reciclagem">
-              <img src="./assets/render-anfiteatro-aereo-496bee12.jpg" alt="Anfiteatro de madeira em meia-lua, mesa de piquenique, árvore e lixeiras de coleta seletiva" loading="lazy" decoding="async" />
+              <img src="./assets/render-anfiteatro-aereo-496bee12.jpg" srcset="./assets/render-anfiteatro-aereo-496bee12-480.webp 480w, ./assets/render-anfiteatro-aereo-496bee12-960.webp 960w, ./assets/render-anfiteatro-aereo-496bee12.jpg 1431w" sizes="(max-width: 900px) 50vw, 300px" width="1431" height="736" alt="Anfiteatro de madeira em meia-lua, mesa de piquenique, árvore e lixeiras de coleta seletiva" loading="lazy" decoding="async" />
               <span class="render-cap">Anfiteatro, mesa de piquenique e lixeiras de reciclagem</span>
             </button>
           </div>
@@ -1680,9 +1688,9 @@
 
           <article class="card story-teaser">
             <div class="story-collage" aria-hidden="true">
-              <img src="./assets/historia-praca-1994-a7c7b628.jpg" alt="" />
-              <img src="./assets/historia-praca-2007-bancos-a172fae3.jpg" alt="" />
-              <img src="./assets/historia-praca-2026-por-do-sol-36969215.jpg" alt="" />
+              <img src="./assets/historia-praca-1994-a7c7b628.jpg" srcset="./assets/historia-praca-1994-a7c7b628-480.webp 480w, ./assets/historia-praca-1994-a7c7b628.jpg 780w" sizes="(max-width: 900px) 50vw, 300px" width="780" height="490" alt="" />
+              <img src="./assets/historia-praca-2007-bancos-a172fae3.jpg" srcset="./assets/historia-praca-2007-bancos-a172fae3-480.webp 480w, ./assets/historia-praca-2007-bancos-a172fae3.jpg 697w" sizes="(max-width: 900px) 50vw, 300px" width="697" height="492" alt="" />
+              <img src="./assets/historia-praca-2026-por-do-sol-36969215.jpg" srcset="./assets/historia-praca-2026-por-do-sol-36969215-480.webp 480w, ./assets/historia-praca-2026-por-do-sol-36969215.jpg 915w" sizes="(max-width: 900px) 50vw, 300px" width="915" height="412" alt="" />
             </div>
             <div>
               <p class="eyebrow">Praça Américo Ferreira de Abreu</p>
@@ -1692,7 +1700,7 @@
                 <span>1933</span><span>Anos 70</span><span>Anos 80</span><span>1994</span><span>2007</span><span>Hoje</span>
               </div>
               <button class="btn btn-primary btn-lg" data-action="story">
-                <svg class="i" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 7h7M9 11h5"/></svg>
+                <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 7h7M9 11h5"/></svg>
                 Conhecer a história
               </button>
             </div>
@@ -1768,7 +1776,7 @@
   <div id="totem-screensaver">
     <div class="ss-top">
       <div class="ss-brand">
-        <img src="./assets/logo-BSOEStq9.jpg" alt="" />
+        <img src="./assets/logo-BSOEStq9-96.webp" width="96" height="96" alt="" />
         <div><strong>Praça Conecta</strong><span>Uberlândia · totem público</span></div>
       </div>
       <div id="screensaver-court-badge-container">
@@ -1789,7 +1797,7 @@
       </div>
     </div>
     <div class="ss-touch">
-      <svg class="i" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+      <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
       Toque para ver quadra, clima e agenda
     </div>
   </div>
@@ -1823,13 +1831,13 @@
           <p>Um toque e pronto. O nome é opcional — sem cadastro e sem senha.</p>
           <input id="kiosk-booking-name" type="text" maxlength="50" placeholder="Nome ou equipe (opcional)" autocomplete="off" />
           <button id="btn-confirm-kiosk-booking" class="btn btn-primary btn-lg btn-block">
-            <svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+            <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
             Confirmar no totem
           </button>
         </div>
         <div class="book-opt qr">
           <h4><span class="step">B</span>Levar para o celular</h4>
-          <div class="qr-box" id="booking-qr" aria-label="QR Code da reserva"></div>
+          <div class="qr-box" id="booking-qr" role="img" aria-label="QR Code da reserva"></div>
           <p>Aponte a câmera do celular. O horário já vem selecionado.</p>
           <a id="kiosk-mobile-link" href="/agendar" target="_blank" rel="noopener">ou abra /agendar</a>
         </div>
@@ -1845,17 +1853,17 @@
   <!-- Visualizador em tela cheia dos renders do projeto -->
   <div id="render-viewer" role="dialog" aria-modal="true" aria-label="Imagem do projeto" hidden data-prevent-tree-drag="true">
     <button class="rv-btn rv-close" id="rv-close" type="button" aria-label="Fechar">
-      <svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
     <button class="rv-btn rv-prev" id="rv-prev" type="button" aria-label="Imagem anterior">
-      <svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+      <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
     </button>
     <figure class="rv-figure">
       <img id="rv-img" alt="" />
       <figcaption><span id="rv-cap"></span><small id="rv-count"></small></figcaption>
     </figure>
     <button class="rv-btn rv-next" id="rv-next" type="button" aria-label="Próxima imagem">
-      <svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+      <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
     </button>
   </div>
 
@@ -1863,19 +1871,19 @@
     <div class="story-stage" id="story-stage"></div>
     <nav class="story-bar" aria-label="Capítulos da história">
       <button class="story-close" id="story-close">
-        <svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
         Fechar
       </button>
       <div class="story-chapters" id="story-chapters"></div>
       <div class="story-steps">
         <button id="story-prev" aria-label="Capítulo anterior">
-          <svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+          <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
           <span class="story-prev-label">Anterior</span>
         </button>
         <span id="story-count" aria-live="polite">1 / 1</span>
         <button id="story-next">
           <span id="story-next-label">Próximo</span>
-          <svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
         </button>
       </div>
     </nav>
@@ -1884,7 +1892,7 @@
   <!-- FOLHA: CHAMADO DE ZELADORIA REGISTRADO -->
   <div id="modal-zeladoria" class="sheet-backdrop opacity-0 pointer-events-none" data-prevent-tree-drag="true">
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="zeladoria-title">
-      <div class="success-mark"><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <div class="success-mark"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
       <h3 id="zeladoria-title" style="margin:0;font-size:24px;font-weight:800">Chamado registrado</h3>
       <p style="margin:0;color:var(--ink-2);line-height:1.5">A equipe de zeladoria recebeu o aviso com a localização deste totem. Obrigado por cuidar da praça.</p>
       <dl class="confirm-summary" style="margin:0;text-align:left">
@@ -1896,6 +1904,6 @@
     </div>
   </div>
 
-  <script src="/assets/praca.js?v=0611ca6653" defer></script>
+  <script src="/assets/praca.js?v=9b0f794a0d" defer></script>
 </body>
 </html>

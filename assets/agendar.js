@@ -84,7 +84,7 @@
 
     function renderSlots() {
       const container = document.getElementById('slots-container');
-      container.innerHTML = '';
+      container.replaceChildren();
 
       const currentHour = new Date().getHours();
       const pastItems = [];
@@ -109,9 +109,9 @@
           slotEl.innerHTML = `
             <div class="flex items-center gap-3">
               <span class="font-bold text-slate-400 text-sm">${timeSlot}</span>
-              <span class="text-slate-500">${fullTimeLabel}</span>
+              <span class="text-slate-400">${fullTimeLabel}</span>
             </div>
-            <span class="text-[10px] text-slate-500 uppercase font-semibold">Horário Encerrado</span>
+            <span class="text-[10px] text-slate-400 uppercase font-semibold">Horário Encerrado</span>
           `;
           pastItems.push(slotEl);
         } else if (h === currentHour && currentCourtState.status === "em_uso") {
@@ -177,7 +177,7 @@
         closedCard.className = 'p-4 rounded-xl bg-slate-900/40 border border-slate-800 text-center space-y-1 my-1';
         closedCard.innerHTML = `
           <div class="text-xs font-bold text-slate-300">Grade de Hoje Concluída</div>
-          <div class="text-[11px] text-slate-500 font-mono">Horário de funcionamento: 07:00 às 22:00. O agendamento reabrirá amanhã às 07:00.</div>
+          <div class="text-[11px] text-slate-400 font-mono">Horário de funcionamento: 07:00 às 22:00. O agendamento reabrirá amanhã às 07:00.</div>
         `;
         container.appendChild(closedCard);
       }
@@ -189,7 +189,7 @@
         toggleEl.className = 'p-3.5 rounded-xl border border-slate-800 bg-slate-900/50 flex items-center justify-between text-xs font-mono cursor-pointer text-slate-400 hover:text-white transition-colors select-none mt-2';
         toggleEl.innerHTML = `
           <span class="flex items-center gap-2">
-            <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             <span>Horários anteriores já encerrados (${pastItems.length} horários)</span>
           </span>
           <span id="past-toggle-label" class="text-[10px] bg-slate-800 px-2 py-0.5 rounded border border-slate-700">Ver ▾</span>
@@ -212,9 +212,13 @@
       document.getElementById('modal-slot-label').innerText = timeLabel;
       const modal = document.getElementById('modal-reserve');
       const card = document.getElementById('modal-reserve-card');
-      modal.classList.remove('opacity-0', 'pointer-events-none');
-      card.classList.remove('translate-y-full', 'sm:scale-95');
-      card.classList.add('translate-y-0', 'sm:scale-100');
+      // MW-33 (30/11/2026): <dialog> modal: foco preso, Esc fecha e o foco volta ao horário escolhido
+      if (!modal.open) modal.showModal();
+      requestAnimationFrame(() => {
+        modal.classList.remove('opacity-0', 'pointer-events-none');
+        card.classList.remove('translate-y-full', 'sm:scale-95');
+        card.classList.add('translate-y-0', 'sm:scale-100');
+      });
       document.getElementById('input-name').focus();
     }
 
@@ -224,6 +228,8 @@
       modal.classList.add('opacity-0', 'pointer-events-none');
       card.classList.remove('translate-y-0', 'sm:scale-100');
       card.classList.add('translate-y-full', 'sm:scale-95');
+      // fecha o <dialog> depois da transição de saída (300 ms), se ninguém o abriu de novo
+      setTimeout(() => { if (modal.open && modal.classList.contains('opacity-0')) modal.close(); }, 300);
     }
 
     async function loadSchedule() {
@@ -304,14 +310,22 @@
 
       document.getElementById('btn-refresh').addEventListener('click', loadSchedule);
       document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+      // Esc: sai com a mesma transição do botão Fechar
+      document.getElementById('modal-reserve').addEventListener('cancel', (e) => {
+        if (!e.cancelable) return;
+        e.preventDefault();
+        closeModal();
+      });
 
       // Sport Selection Buttons
       document.querySelectorAll('.btn-sport').forEach(b => {
         b.addEventListener('click', () => {
           document.querySelectorAll('.btn-sport').forEach(other => {
             other.className = "btn-sport p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 text-xs font-bold flex items-center gap-2 hover:border-slate-500";
+            other.setAttribute('aria-pressed', 'false'); // MW-33
           });
           b.className = "btn-sport p-2.5 rounded-xl border border-sakura-500 bg-sakura-500/20 text-sakura-300 text-xs font-bold flex items-center gap-2";
+          b.setAttribute('aria-pressed', 'true');
           selectedSport = b.getAttribute('data-sport');
         });
       });

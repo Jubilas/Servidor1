@@ -93,7 +93,9 @@ function isValidDevSession(token) {
 // Os comandos continuam exigindo o token no cabeçalho Authorization, então o
 // cookie sozinho não executa nada. HttpOnly (o JavaScript não lê), Secure e
 // SameSite=Strict (outro site não consegue usá-lo).
-const DEV_COOKIE = "praca_dev";
+// MW-04 (30/11/2026): prefixo __Host- (o navegador exige Secure, Path=/ e nenhum Domain; um subdomínio
+// não consegue plantar nem sobrescrever o cookie). Quem estava logado no /dev entra de novo, uma vez.
+const DEV_COOKIE = "__Host-praca_dev";
 
 function getCookie(req, name) {
   const header = req.headers["cookie"] || "";
@@ -325,21 +327,30 @@ const SECURITY_HEADERS = {
   "X-Frame-Options": "SAMEORIGIN",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
-  "Content-Security-Policy": [
+  // MW-04 (30/11/2026): sem acesso de outras janelas a esta (XS-leaks) e recursos só para o próprio site
+  "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+  "Cross-Origin-Resource-Policy": "same-origin"
+};
+
+// MW-32 (30/11/2026): sem 'unsafe-inline' em script-src (os scripts saíram do HTML para assets/*.js).
+// MW-37: liberados os scripts que a Cloudflare injeta, como no hub e no RefVault: o Web Analytics
+// (static.cloudflareinsights.com) e a detecção de bots, que lê o nonce deste cabeçalho e o põe no script
+// dela. O nonce muda a cada resposta. MW-30: fontes do próprio site (sem Google Fonts).
+function cspHeader(nonce) {
+  return [
     "default-src 'self'",
-    // Bibliotecas (Tailwind, three.js, qrcode) ficam em assets/: nada de scripts de terceiros
-    "script-src 'self' 'unsafe-inline'",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com data:",
+    `script-src 'self' 'nonce-${nonce}' https://static.cloudflareinsights.com`,
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
     "img-src 'self' data: blob:",
     "media-src 'self' data: blob:",
-    "connect-src 'self'",
+    "connect-src 'self' https://cloudflareinsights.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'self'"
-  ].join("; ")
-};
+  ].join("; ");
+}
 
 // ==========================================
 // ESTADO GLOBAL COMPARTILHADO DA PRAÇA
@@ -612,6 +623,7 @@ const server = http.createServer(async (req, res) => {
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
     res.setHeader(name, value);
   }
+  res.setHeader("Content-Security-Policy", cspHeader(crypto.randomBytes(16).toString("base64")));
 
   let pathname;
   try {

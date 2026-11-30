@@ -3,10 +3,9 @@
     let currentCourtStatus = "em_uso";
     let eventSource = null;
     const urlParams = new URLSearchParams(window.location.search);
-    // Senha passada no link (?token= ou ?pass=): usada só para o login, em memória
-    const urlPassword = urlParams.get('token') || urlParams.get('pass');
-    if (urlPassword) {
-      // Tira a senha da barra de endereço/histórico do navegador
+    // MW-32 (30/11/2026): a senha não é mais aceita pela URL (?token=/?pass=): ela ia ao servidor, à
+    // Cloudflare e ao histórico antes de ser apagada da barra. Se vier, só é tirada da barra, sem uso.
+    if (urlParams.has('token') || urlParams.has('pass')) {
       urlParams.delete('token');
       urlParams.delete('pass');
       const rest = urlParams.toString();
@@ -91,7 +90,7 @@
     }
 
     document.getElementById('btn-clear-logs').addEventListener('click', () => {
-      document.getElementById('event-logs').innerHTML = '';
+      document.getElementById('event-logs').replaceChildren();
       logEvent("SISTEMA", "Logs limpos pelo operador.", "text-slate-400");
     });
 
@@ -117,11 +116,11 @@
 
     function checkAuthOnLoad() {
       const modal = document.getElementById('auth-modal');
-      if (!urlPassword && !devToken) {
+      if (!devToken) {
         modal.classList.remove('hidden');
         return;
       }
-      verifyAuth(urlPassword).then(res => {
+      verifyAuth('').then(res => {
         if (res.ok) {
           if (res.token) setDevSession(res.token);
           modal.classList.add('hidden');
@@ -180,7 +179,7 @@
       if (headerCount) headerCount.innerText = activeScreens.length;
 
       if (!container) return;
-      container.innerHTML = '';
+      container.replaceChildren();
 
       if (activeScreens.length === 0) {
         container.innerHTML = '<div class="p-3 rounded-xl bg-studio-card border border-studio-border text-xs font-mono text-slate-400">Nenhuma tela conectada no momento.</div>';
@@ -216,7 +215,7 @@
       if (badge) badge.innerText = `${currentBookings.length} reserva${currentBookings.length !== 1 ? 's' : ''}`;
       if (!listEl) return;
 
-      listEl.innerHTML = '';
+      listEl.replaceChildren();
       if (currentBookings.length === 0) {
         listEl.innerHTML = '<div class="text-slate-500 p-2 text-[11px]">Nenhum horário reservado para hoje.</div>';
         return;
@@ -252,7 +251,7 @@
       currentActivities = acts || [];
       const container = document.getElementById('dev-activities-list');
       if (!container) return;
-      container.innerHTML = '';
+      container.replaceChildren();
 
       if (currentActivities.length === 0) {
         container.innerHTML = '<div class="text-slate-500 p-2 text-xs font-mono">Nenhuma atividade cadastrada.</div>';

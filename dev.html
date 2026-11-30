@@ -11,10 +11,14 @@
 
   <style>
     * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: #0F131C; }
-    ::-webkit-scrollbar-thumb { background: #242F45; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #E11D48; }
+    /* MW-35 (30/11/2026): barras pelo padrão; o ::-webkit- fica só para navegadores sem scrollbar-color */
+    :root { scrollbar-width: thin; scrollbar-color: #242F45 #0F131C; }
+    @supports not (scrollbar-color: auto) {
+      ::-webkit-scrollbar { width: 5px; height: 5px; }
+      ::-webkit-scrollbar-track { background: #0F131C; }
+      ::-webkit-scrollbar-thumb { background: #242F45; border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: #E11D48; }
+    }
 
     .glow-border-sakura {
       box-shadow: 0 0 16px rgba(225, 29, 72, 0.25), inset 0 0 8px rgba(225, 29, 72, 0.15);
@@ -60,7 +64,7 @@
             Senha do Painel Dev:
           </label>
           <div class="relative">
-            <input id="input-dev-pass" type="password" required placeholder="Digite sua senha..." class="w-full bg-studio-card border border-studio-border rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sakura-500 font-mono tracking-wider" />
+            <input id="input-dev-pass" type="password" required autocomplete="current-password" placeholder="Digite sua senha..." class="w-full bg-studio-card border border-studio-border rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sakura-500 font-mono tracking-wider" />
             <button type="button" id="btn-toggle-pass-visibility" class="absolute right-3 top-3.5 text-slate-400 hover:text-white transition-colors" title="Ver/Ocultar Senha">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
@@ -691,6 +695,6 @@
     </div>
   </div>
 
-  <script src="/assets/dev.js?v=f73e84df73" defer></script>
+  <script src="/assets/dev.js?v=ee15fb06aa" defer></script>
 </body>
 </html>

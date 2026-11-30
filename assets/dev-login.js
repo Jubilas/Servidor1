@@ -1,9 +1,7 @@
 // Praça Conecta: tela de senha do painel dev (saiu do <script> embutido do dev-login.html em 30/11/2026, MW-32).
-    // Senha passada no link (?token= ou ?pass=), como o painel já aceitava:
-    // usada só para o login e tirada da barra de endereço/histórico.
+    // MW-32 (30/11/2026): a senha não é mais aceita pela URL (?token=/?pass=); se vier, só sai da barra.
     const params = new URLSearchParams(window.location.search);
-    const urlPassword = params.get('token') || params.get('pass');
-    if (urlPassword) {
+    if (params.has('token') || params.has('pass')) {
       params.delete('token');
       params.delete('pass');
       const rest = params.toString();
@@ -59,4 +57,3 @@
       input.type = input.type === 'password' ? 'text' : 'password';
     });
 
-    if (urlPassword) login(urlPassword);

@@ -12,10 +12,18 @@
   <style>
     * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
     body { background-color: #0E121A; color: #F1F5F9; }
-    ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    /* MW-35 (30/11/2026): barras finas pelo padrão; o ::-webkit- fica só para navegadores sem scrollbar-color */
+    :root { scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+    @supports not (scrollbar-color: auto) {
+      ::-webkit-scrollbar { width: 4px; height: 4px; }
+      ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    }
+    /* MW-33 (30/11/2026): o modal de reserva é um <dialog> do tamanho da tela; o fundo escuro é a própria caixa */
+    #modal-reserve { margin: 0; padding: 0; border: 0; width: 100%; height: 100%; max-width: none; max-height: none; color: inherit; }
+    #modal-reserve:not([open]) { display: none; }
+    #modal-reserve::backdrop { background: transparent; }
   </style>
-  <link rel="stylesheet" href="/assets/tw-agendar.css?v=7e614bbb2c">
+  <link rel="stylesheet" href="/assets/tw-agendar.css?v=ba659bc4ad">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 
@@ -94,7 +102,7 @@
         </h2>
         <p class="text-xs text-slate-400">Selecione um horário livre para fazer sua reserva instantânea</p>
       </div>
-      <button id="btn-refresh" class="text-xs font-mono text-slate-400 hover:text-white px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 flex items-center gap-1">
+      <button id="btn-refresh" type="button" aria-label="Atualizar horários" class="text-xs font-mono text-slate-400 hover:text-white px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 flex items-center gap-1">
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
         </svg>
@@ -112,7 +120,7 @@
   </main>
 
   <!-- MODAL: AGENDAR HORÁRIO -->
-  <div id="modal-reserve" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-all duration-300">
+  <dialog id="modal-reserve" aria-labelledby="modal-reserve-title" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 pointer-events-none transition-all duration-300">
     <div id="modal-reserve-card" class="w-full sm:max-w-md bg-[#161C26] border border-slate-700 rounded-t-xl sm:rounded-xl p-6 shadow-2xl transform translate-y-full sm:translate-y-0 sm:scale-95 transition-transform duration-300">
       
       <!-- Modal Header -->
@@ -128,10 +136,10 @@
           </div>
           <div>
             <span class="text-[10px] font-mono text-sakura-400 uppercase font-bold tracking-wider block">RESERVA DIRETA</span>
-            <h3 class="text-base font-bold text-white">Agendar Horário na Quadra</h3>
+            <h1 id="modal-reserve-title" class="text-base font-bold text-white">Agendar Horário na Quadra</h1>
           </div>
         </div>
-        <button id="btn-close-modal" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors">
+        <button id="btn-close-modal" type="button" aria-label="Fechar" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -159,37 +167,37 @@
           <label for="input-name" class="text-xs font-mono text-slate-300 block mb-1.5">
             Seu Nome ou Nome da Equipe / Grupo:
           </label>
-          <input id="input-name" type="text" required placeholder="Ex: Lucas Mendes / Turma do Bairro" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sakura-500 font-sans" />
+          <input id="input-name" type="text" required autocomplete="name" autofocus placeholder="Ex: Lucas Mendes / Turma do Bairro" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-base text-white placeholder-slate-400 focus:outline-none focus:border-sakura-500 font-sans" />
         </div>
 
         <!-- Sport Selection -->
         <div>
-          <label class="text-xs font-mono text-slate-300 block mb-1.5">
+          <span id="label-modalidade" class="text-xs font-mono text-slate-300 block mb-1.5">
             Modalidade Esportiva:
-          </label>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" class="btn-sport p-2.5 rounded-xl border border-sakura-500 bg-sakura-500/20 text-sakura-300 text-xs font-bold flex items-center gap-2" data-sport="Basquete">
+          </span>
+          <div class="grid grid-cols-2 gap-2" role="group" aria-labelledby="label-modalidade">
+            <button type="button" class="btn-sport p-2.5 rounded-xl border border-sakura-500 bg-sakura-500/20 text-sakura-300 text-xs font-bold flex items-center gap-2" data-sport="Basquete" aria-pressed="true">
               <svg class="w-4 h-4 text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="9"></circle>
                 <path d="M12 3a14 14 0 0 0 0 18M3 12h18"></path>
               </svg>
               <span>Basquete</span>
             </button>
-            <button type="button" class="btn-sport p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 text-xs font-bold flex items-center gap-2 hover:border-slate-500" data-sport="Vôlei">
+            <button type="button" class="btn-sport p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 text-xs font-bold flex items-center gap-2 hover:border-slate-500" data-sport="Vôlei" aria-pressed="false">
               <svg class="w-4 h-4 text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="9"></circle>
                 <path d="M12 12a9 9 0 0 0 6.36-2.64M12 12a9 9 0 0 1-2.64 6.36M12 12a9 9 0 0 0-3.72-8.19"></path>
               </svg>
               <span>Vôlei</span>
             </button>
-            <button type="button" class="btn-sport p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 text-xs font-bold flex items-center gap-2 hover:border-slate-500" data-sport="Futsal">
+            <button type="button" class="btn-sport p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 text-xs font-bold flex items-center gap-2 hover:border-slate-500" data-sport="Futsal" aria-pressed="false">
               <svg class="w-4 h-4 text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="9"></circle>
                 <polygon points="12 7.5 15.8 10.3 14.3 14.8 9.7 14.8 8.2 10.3"></polygon>
               </svg>
               <span>Futsal</span>
             </button>
-            <button type="button" class="btn-sport p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 text-xs font-bold flex items-center gap-2 hover:border-slate-500" data-sport="Beach Tennis">
+            <button type="button" class="btn-sport p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 text-xs font-bold flex items-center gap-2 hover:border-slate-500" data-sport="Beach Tennis" aria-pressed="false">
               <svg class="w-4 h-4 text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="9" r="6"></circle>
                 <path d="M12 15v6m-2 0h4"></path>
@@ -209,7 +217,7 @@
       </form>
 
     </div>
-  </div>
+  </dialog>
 
   <!-- TOAST FEEDBACK -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#161C26] border border-slate-700 shadow-2xl rounded-xl px-4 py-3 flex items-center gap-2 text-xs font-mono text-white opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
@@ -221,6 +229,6 @@
     <span id="toast-text">Notificação</span>
   </div>
 
-  <script src="/assets/agendar.js?v=2a34c18f2f" defer></script>
+  <script src="/assets/agendar.js?v=a47adab049" defer></script>
 </body>
 </html>
