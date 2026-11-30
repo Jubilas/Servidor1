@@ -2807,8 +2807,8 @@
       // ==========================================
       const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const pad2 = (n) => String(n).padStart(2, '0');
-      const PIN_ICON = '<svg class="i i-sm" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
-      const MEGAPHONE_ICON = '<svg class="i i-sm" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>';
+      const PIN_ICON = '<svg aria-hidden="true" class="i i-sm" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+      const MEGAPHONE_ICON = '<svg aria-hidden="true" class="i i-sm" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>';
       const SPORT_ICONS = {
         basquete: '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6a12.7 12.7 0 0 1 0 12.8M18.4 5.6a12.7 12.7 0 0 0 0 12.8"/></svg>',
         volei: '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 12a8 8 0 0 0 7.8 4.5M12 12a8 8 0 0 0-8.6 2.8M12 12V3M12 3a12 12 0 0 1 5 8M7 4.5A12 12 0 0 0 12 12"/></svg>',
@@ -2822,7 +2822,7 @@
         if (k.includes('tenis')) return SPORT_ICONS.tenis;
         return SPORT_ICONS.basquete;
       };
-      const QR_ICON = '<svg class="i i-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4z"/></svg>';
+      const QR_ICON = '<svg aria-hidden="true" class="i i-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4z"/></svg>';
 
       function renderWeeklyActivities(activities) {
         const container = document.getElementById('weekly-activities-container');
