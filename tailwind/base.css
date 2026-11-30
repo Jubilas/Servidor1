@@ -1,0 +1,4 @@
+/* Entrada do Tailwind (tools/build.mjs). */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
