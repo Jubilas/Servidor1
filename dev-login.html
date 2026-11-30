@@ -8,31 +8,14 @@
 
   <!-- Tela de senha do painel dev. O painel completo (dev.html) só é entregue
        pelo servidor depois do login, com o cookie de sessão. -->
-  <script src="/assets/tailwindcss-3.4.17.js"></script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/fontes-praca.css?v=4de3997e1a">
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            studio: { bg: '#0F131C', surface: '#151B27', card: '#1B2333', border: '#242F45' },
-            sakura: { 300: '#FDA4AF', 400: '#FB7185', 500: '#F43F5E', 600: '#E11D48', 700: '#BE123C' }
-          },
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          }
-        }
-      }
-    }
-  </script>
   <style>
     * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
   </style>
+  <link rel="stylesheet" href="/assets/tw-dev-login.css?v=937d42576a">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 
 <body class="bg-studio-bg text-slate-100 font-sans min-h-screen">
@@ -78,68 +61,6 @@
     </div>
   </div>
 
-  <script>
-    // Senha passada no link (?token= ou ?pass=), como o painel já aceitava:
-    // usada só para o login e tirada da barra de endereço/histórico.
-    const params = new URLSearchParams(window.location.search);
-    const urlPassword = params.get('token') || params.get('pass');
-    if (urlPassword) {
-      params.delete('token');
-      params.delete('pass');
-      const rest = params.toString();
-      history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : '') + window.location.hash);
-    }
-
-    const form = document.getElementById('form-auth');
-    const input = document.getElementById('input-dev-pass');
-    const errEl = document.getElementById('auth-error-msg');
-    const btn = document.getElementById('btn-submit-auth');
-
-    function showError(msg) {
-      errEl.textContent = msg;
-      errEl.classList.remove('hidden');
-    }
-
-    async function login(pass) {
-      errEl.classList.add('hidden');
-      btn.disabled = true;
-      try {
-        const res = await fetch('/api/auth/verify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ password: pass })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && data.success && data.token) {
-          // O servidor já gravou o cookie que libera a página. O painel usa o
-          // token desta aba para os comandos (cabeçalho Authorization).
-          sessionStorage.removeItem('dev_auth_token');
-          sessionStorage.setItem('dev_session', data.token);
-          window.location.reload();
-          return;
-        }
-        showError(data.error || 'Senha incorreta.');
-      } catch (err) {
-        showError('Servidor inacessível ou reiniciando. Tente novamente.');
-      } finally {
-        btn.disabled = false;
-      }
-      input.value = '';
-      input.focus();
-    }
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const pass = input.value.trim();
-      if (!pass) { showError('Digite a senha.'); return; }
-      login(pass);
-    });
-
-    document.getElementById('btn-toggle-pass-visibility').addEventListener('click', () => {
-      input.type = input.type === 'password' ? 'text' : 'password';
-    });
-
-    if (urlPassword) login(urlPassword);
-  </script>
+  <script src="/assets/dev-login.js?v=29c41cbf77" defer></script>
 </body>
 </html>
